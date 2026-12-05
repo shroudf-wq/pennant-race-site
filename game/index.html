@@ -3138,6 +3138,154 @@ p.sqsOff[hidden]{display:none}
 .ux9T th,.ux9T td{text-align:center!important}
 .ux9T th.l,.ux9T td.l{text-align:left!important}
 </style>
+<style id="ux15Css">
+/* ===== v1.9.r:引っかかる所の直し(UI の C案) =====
+   見せ方だけ。スマホの上の帯・試合の画面の3つのボタン・PC の編成の行の小さい字。 */
+/* スマホ:試合の画面の②〜④のボタンは短い名前で1行に(元の名前は読み上げ用にそのまま。短い名前は data-sh) */
+@media (max-width:600px){
+  #actionBar button[data-sh]{font-size:0!important;white-space:nowrap;padding-left:4px;padding-right:4px}
+  #actionBar button[data-sh]::after{content:attr(data-sh);font-size:.86rem;line-height:1.2}
+  /* 上の帯は1行(リーグ名を外して短くしたので折り返さない) */
+  #seasonInfo.ux15Short{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* PC の編成の1行:年齢・経歴・打席・副の位置・総合が切れていたので、2行まで折り返す */
+@media (min-width:860px){
+  #lineupSlots .playerCard .pcMeta{flex:1 1 128px;min-width:96px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;font-size:.74em}
+  #lineupSlots .playerCard .ymLine{flex:0 1 auto;min-width:0}
+  .rotCard .rotMeta{flex:1 1 128px;min-width:96px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
+}
+/* PC の広い画面(1240px 以上)は中身の幅を 960px → 1200px に(成績の表・編成の行が切れていた) */
+@media (min-width:1240px){ .wrap{max-width:1200px} }
+</style>
+<style id="ux16Css">
+/* ===== v1.9.s:UI の A案+一捻り ===== */
+/* 1. 箱の強さを3段に:主役(自チームの状況)=金の枠/ふつう=細く目立たない線 */
+.card{border-color:var(--rule)}
+#nowBand{box-shadow:0 0 0 1px var(--gold) inset, 0 6px 18px rgba(0,0,0,.25)}
+/* 2. ボタンを3段に:主=赤(試合を進める)/副=金の線(観戦)/控えめ=線なし(スキップ・まとめて) */
+#actionBar button.sec{white-space:nowrap;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);opacity:.9}
+#actionBar button.sec:hover{background:var(--card2);text-decoration:none;opacity:1}
+/* 3. 見出しの段:箱の見出しは同じ大きさ・同じ下線 */
+.card > h2:first-child,.card > h3:first-child{font-size:1.15em;letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+/* 4. 予告先発の対決(対戦カードの下) */
+.ux16Duel{flex:1 1 100%;min-width:0;max-width:100%;box-sizing:border-box;margin-top:10px;padding-top:8px;border-top:1px dashed var(--rule)}
+.ux16DuelH{text-align:center;font-size:.72em;letter-spacing:.3em;opacity:.75;margin-bottom:4px}
+.ux16DuelRow{display:flex;align-items:center;justify-content:center;gap:12px}
+.ux16Sp{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0}
+.ux16SpA{justify-content:flex-end;text-align:right}
+.ux16SpH{justify-content:flex-start}
+.ux16SpH .fcMini{order:0}
+.ux16SpA .fcMini{order:2}
+.ux16Sp .fcMini svg{width:40px;height:45px;display:block}
+.ux16SpT{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.ux16SpN{font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux16SpS{font-size:.78em;opacity:.85}
+@media (max-width:600px){ .ux16DuelRow{gap:6px} .ux16Sp{gap:5px} .ux16Sp .fcMini svg{width:32px;height:36px} }
+.ux16Vs{flex:0 0 auto;font-family:var(--display);color:var(--gold);font-size:1.1em;letter-spacing:.05em}
+/* 5. 試合結果のランプ(勝=緑・敗=赤・分=灰) */
+.ux16L{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:.7em;font-weight:bold;margin-right:6px;flex:0 0 auto;color:#fff;vertical-align:middle}
+.ux16Lw{background:#2f9e57;box-shadow:0 0 6px rgba(47,158,87,.7)}
+.ux16Ll{background:#c4412f;box-shadow:0 0 6px rgba(196,65,47,.6)}
+.ux16Lt{background:#777}
+/* 6. シーズンの進み具合 */
+.ux16Prog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.78em}
+.ux16ProgL{opacity:.8;white-space:nowrap}
+.ux16Bar{flex:1 1 auto;height:6px;border-radius:3px;background:var(--rule);overflow:hidden;min-width:60px}
+.ux16Bar i{display:block;height:100%;background:var(--gold)}
+.ux16ProgN{white-space:nowrap;opacity:.85}
+/* 7. PC の広い画面(1240px 以上):上=自チームの状況(横長)/下の左=今日の試合・右=試合結果 */
+@media (min-width:1240px){
+  #p-game.active{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:16px;align-items:start;grid-auto-flow:row dense}
+  #p-game.active > *{grid-column:1 / -1}
+  #p-game.active > .card:has(#matchup),#p-game.active > #resultCard{grid-column:1}
+  #p-game.active > div:has(#resultsLogMain){grid-column:2;grid-row:span 2;display:block}
+  #p-game.active > div:has(#resultsLogMain) > .card{margin-bottom:14px}
+  #p-game.active #resultsLogMain{max-height:372px;overflow-y:auto}
+}
+/* 8. 順位表の「直近5」の灯り(勝=緑・負=赤・分=灰。電光掲示板の灯りのように少し光らせる) */
+.ux16L5{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+.ux16Li{display:inline-block;width:10px;height:10px;border-radius:50%;background:#777}
+.ux16Li.W{background:#2f9e57;box-shadow:0 0 5px rgba(47,158,87,.75)}
+.ux16Li.L{background:#c4412f;box-shadow:0 0 5px rgba(196,65,47,.65)}
+.stTable td.ux16L5c,.stTable th.ux16L5h{text-align:center}
+.stCard .ux16L5{margin-left:2px}
+@media (max-width:430px){ .ux16Li{width:7px;height:7px} .ux16L5{gap:2px} }
+/* 9. 編成:PC の中くらいの幅(860〜1239px)は今季の成績を2段目に(1行だと切れていた) */
+@media (min-width:860px) and (max-width:1239px){
+  #lineupSlots .playerCard{flex-wrap:wrap;row-gap:0}
+  #lineupSlots .playerCard .ymLine{order:7;flex:1 1 100%;margin-top:0;padding-left:54px;min-width:0}
+}
+</style>
+<style id="ux17Css">
+/* ===== v1.9.t:スタイル「ボード」を手動式スコアボードの球場に(ボードのときだけ)・ナイターの照明・手書きの得点(スコアブック・黒板・スカウトノート) ===== */
+/* 1. 背景:外野の芝刈りの縞 */
+html[data-style="board"] body{background-color:var(--field2);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 90px,rgba(0,0,0,.05) 90px 180px)}
+/* 2. 上のタブ(PC):スコアボードの板(押せるのはクリーム、いまの画面は金)。スマホの下のメニューは今までどおり */
+@media (min-width:601px){
+  html[data-style="board"] .tabs .tab{background:var(--plate);color:var(--plateInk);border:none;border-radius:3px;font-family:var(--display);font-size:.95em;letter-spacing:.08em;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.08);padding:8px 16px}
+  html[data-style="board"] .tabs .tab:hover{transform:translateY(-1px)}
+  html[data-style="board"] .tabs .tab.active{background:var(--gold);color:#1b1405;box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 -2px 0 rgba(0,0,0,.12)}
+}
+/* 3. 箱:スコアボードの鉄の枠と四隅のボルト */
+html[data-style="board"] .card,html[data-style="board"] #infoBand{border:5px solid var(--boardFrame);border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 0 rgba(0,0,0,.35);
+  background-image:radial-gradient(circle at 9px 9px,#6c7a70 0 2.2px,#2a3a31 2.6px,transparent 3.2px),radial-gradient(circle at calc(100% - 9px) 9px,#6c7a70 0 2.2px,#2a3a31 2.6px,transparent 3.2px),radial-gradient(circle at 9px calc(100% - 9px),#6c7a70 0 2.2px,#2a3a31 2.6px,transparent 3.2px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#6c7a70 0 2.2px,#2a3a31 2.6px,transparent 3.2px)}
+html[data-style="board"] #nowBand{border:5px solid var(--gold);border-radius:6px}
+/* 4. 箱の見出し:スコアボードの書体で、白いペンキの線 */
+html[data-style="board"] .card > h2:first-child,html[data-style="board"] .card > h3:first-child{font-family:var(--display);font-weight:normal;letter-spacing:.12em;border-bottom:2px solid rgba(243,241,234,.18)}
+/* 5. 順位:板に書いた数字 */
+@media (max-width:600px){ html[data-style="board"] #nowBand .nbRank{font-size:1.5em;padding:1px 7px 0} }
+html[data-style="board"] #nowBand .nbRank{background:var(--plate);color:var(--plateInk);padding:2px 10px 0;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.45);line-height:1.15}
+html[data-style="board"] .stTable td.stRk,html[data-style="board"] .stCard .stRk{font-family:var(--display)}
+html[data-style="board"] .stTable td.stRk{width:30px}
+html[data-style="board"] .stTable td.stRk::before{content:none}
+html[data-style="board"] .stTable tr td.stRk{color:var(--plateInk);background:linear-gradient(var(--plate),var(--plate)) center/26px 28px no-repeat;text-align:center}
+html[data-style="board"] .stTable tr.myRow td.stRk{background:linear-gradient(var(--gold),var(--gold)) center/26px 28px no-repeat;color:#1b1405}
+html[data-style="board"] .stTable td.tname{font-family:var(--display);font-weight:normal;letter-spacing:.04em}
+html[data-style="board"] .stTable th{font-family:var(--display);font-weight:normal}
+html[data-style="board"] .stCard .stRk{background:var(--plate);color:var(--plateInk);border-radius:3px;width:34px;height:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+html[data-style="board"] .stCard.me .stRk{background:var(--gold);color:#1b1405}
+/* 6. 試合結果:行をスコアボードの細い仕切りで */
+html[data-style="board"] #resultsLogMain .resRow{border-bottom:1px dashed rgba(243,241,234,.12)}
+/* 7. 号外の帯:新聞売りの札 */
+html[data-style="board"] #infoBand{background-color:var(--card)}
+/* 8. 照明塔:試合のボードの上の両端。デーゲームは消えた灯り、ナイター(<html>.ux17Night)は灯りがつく。ボード以外では出さない */
+.ux17Lights{display:none}
+html[data-style="board"] #matchup{position:relative}
+html[data-style="board"] .ux17Lights{display:block;position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:1}
+html[data-style="board"] .ux17Lights i{position:absolute;top:8px;width:44px;height:20px;border-radius:2px;background-color:#26322b;border:2px solid #12281d;
+  background-image:radial-gradient(circle,#69756d 0 2px,transparent 2.6px);background-size:7px 7px;background-position:1px 0}
+html[data-style="board"] .ux17Lights .ux17L{left:12px}
+html[data-style="board"] .ux17Lights .ux17R{right:12px}
+html[data-style="board"] .ux17Lights i::before{content:"";position:absolute;left:50%;top:100%;width:4px;height:12px;margin-left:-2px;background:#12281d}
+html[data-style="board"].ux17Night .ux17Lights i{background-image:radial-gradient(circle,#fffbe8 0 2px,rgba(255,236,170,.6) 2.6px,transparent 3.2px);box-shadow:0 0 14px 4px rgba(255,238,180,.45)}
+html[data-style="board"].ux17Night .ux17Lights i::after{content:"";position:absolute;top:100%;width:230px;height:190px;background:linear-gradient(180deg,rgba(255,242,200,.16),rgba(255,242,200,0) 85%);pointer-events:none}
+html[data-style="board"].ux17Night .ux17Lights .ux17L::after{left:0;clip-path:polygon(0 0,20% 0,100% 100%,10% 100%)}
+html[data-style="board"].ux17Night .ux17Lights .ux17R::after{right:0;clip-path:polygon(80% 0,100% 0,90% 100%,0 100%)}
+@media (max-width:600px){
+  html[data-style="board"] .ux17Lights i{top:5px;width:30px;height:14px;background-size:5px 5px}
+  html[data-style="board"] #matchup > .ux17Lights + *{margin-top:16px}
+  html[data-style="board"] .ux17Lights .ux17L{left:6px} html[data-style="board"] .ux17Lights .ux17R{right:6px}
+  html[data-style="board"].ux17Night .ux17Lights i::after{width:130px;height:130px}
+}
+/* 9. ナイターの日:球場が夜に。背景を暗くし、上の両側から照明の光。試合のボードは照らされた芝 */
+html[data-style="board"].ux17Night body{background-color:#0a1810;background-image:radial-gradient(ellipse 55% 45% at 0 0,rgba(255,240,190,.10),rgba(255,240,190,0) 70%),radial-gradient(ellipse 55% 45% at 100% 0,rgba(255,240,190,.10),rgba(255,240,190,0) 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 90px,rgba(0,0,0,.06) 90px 180px)}
+html[data-style="board"].ux17Night .matchup{background-color:#0f2219;background-image:radial-gradient(ellipse 70% 60% at 50% 35%,rgba(255,244,200,.07),rgba(255,244,200,0) 70%)}
+html[data-style="board"].ux17Night #nowBand{box-shadow:0 0 18px rgba(255,214,90,.28)}
+/* 10. 手書きの得点:試合結果の点とスコア表の数字を、そのスタイルの手書きの文字で */
+[data-style=scorebook] #resultsLogMain .rS,[data-style=kokuban] #resultsLogMain .rS,[data-style=note] #resultsLogMain .rS{display:inline-block;font-family:var(--display);font-size:1.12em;line-height:1}
+[data-style=scorebook] #resultsLogMain .resDet:nth-child(odd) .rS,[data-style=kokuban] #resultsLogMain .resDet:nth-child(odd) .rS,[data-style=note] #resultsLogMain .resDet:nth-child(odd) .rS{transform:rotate(-2deg)}
+[data-style=scorebook] #resultsLogMain .resDet:nth-child(even) .rS,[data-style=kokuban] #resultsLogMain .resDet:nth-child(even) .rS,[data-style=note] #resultsLogMain .resDet:nth-child(even) .rS{transform:rotate(1.5deg)}
+[data-style=scorebook] table.lineScore td:not(.l),[data-style=kokuban] table.lineScore td:not(.l),[data-style=note] table.lineScore td:not(.l){font-family:var(--display);font-size:1.08em}
+/* スコアブック:鉛筆の青で書き込み */
+[data-style=scorebook] #resultsLogMain .rS{color:#1d4f9a;font-weight:600}
+[data-style=scorebook] table.lineScore td:not(.l){color:#1d4f9a;font-weight:600}
+/* 黒板:チョークのにじみ */
+[data-style=kokuban] #resultsLogMain .rS,[data-style=kokuban] table.lineScore td:not(.l),[data-style=kokuban] table.scoreboard td:not(.l){color:#f4f1e6;text-shadow:0 0 1px rgba(244,241,230,.85),0 0 4px rgba(244,241,230,.35);letter-spacing:.04em}
+[data-style=kokuban] table.scoreboard td:not(.l){font-family:var(--display)}
+/* スカウトノート:ペンで書いて赤の波線 */
+[data-style=note] #resultsLogMain .rS{color:#24304f;text-decoration:underline wavy rgba(184,50,42,.75);text-decoration-thickness:1px;text-underline-offset:3px}
+[data-style=note] table.lineScore td:not(.l),[data-style=note] table.scoreboard td:not(.l){font-family:var(--display);color:#24304f}
+</style>
 </head>
 <body class="preLeague">
 <div class="wrap">
@@ -3403,7 +3551,7 @@ p.sqsOff[hidden]{display:none}
     <button class="sec dreamBtn hidden" id="cupBtn" onclick="openCupModal()">🌌 銀河杯(トーナメント表と記録)</button>
     <button class="sec dreamBtn hidden" id="worldBtn" onclick="openWorldModal()">🌏 世界大会(グローバルスターズ杯の記録)</button>
     <button class="sec dreamBtn hidden" id="ssBtn" onclick="ssOpen()">🔎 スカウト会議</button>
-    <label class="manageToggle"><input type="checkbox" id="manageChk" onchange="setManageMode(this.checked)"> じっくり采配(自チームの試合で、継投・代打・送りバントを自分で決める)</label>
+    <label class="manageToggle"><input type="checkbox" id="manageChk" onchange="setManageMode(this.checked)"> じっくり采配(継投・代打・作戦を自分で決める)</label>
   </div>
   <div class="card" id="resultCard" style="display:none">
     <div id="resultHL" class="resHL hidden" role="status"></div>
@@ -3901,7 +4049,7 @@ let practiceElsewhere=false;   // v1.4.c:ほかのタブで練習中(控えを�
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith("pennant") && !k.startsWith("pennantSave") && k!=="pennantPracticeSnap") del.push(k); }
   del.forEach(k=>localStorage.removeItem(k)); Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.removeItem("pennantPracticeSnap"); try{ sessionStorage.removeItem("pennantPracticeOwner"); }catch(e){} }catch(e){} })();
 /* バージョン:公開のたびに末尾の英字を1つ進める(v1.0.a → … → v1.0.z → v1.1.a) */
-const APP_VERSION="v1.9.q";
+const APP_VERSION="v1.9.t";
 /* 体験版の切り替え:体験版のファイルは、この行を true にして作る(本編と同じプログラム) */
 const LITE=false, LITE_SEASONS=3;
 const DEV=false;   // v1.2.p:開発版(テスト機能がいつも出ている)。開発版を作るときは true に置き換える
@@ -11339,16 +11487,16 @@ function stRemain(t){   // 残り試合:そのリーグの日程のうち、ま�
 }
 function standingsTableHtml(rows){
   const MG=magicForRows(rows), PR=stPredOn(rows);
-  let tb="<table class='stTable stWide'><tr><th>#</th><th aria-hidden='true'></th><th class='l'>チーム</th><th class='hideSm'>試合</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th><th>差</th>"+(PR? "<th title='開幕前の評論家の予想順位(↑は予想より上・↓は予想より下)'>予想</th>" : "")+"<th title='残り試合'>残り</th><th title='人気(勝利・優勝・スター選手で上がり、負け越しや主力の流出で下がる。FAや逆指名に影響)'>人気</th></tr>";
+  let tb="<table class='stTable stWide'><tr><th>#</th><th aria-hidden='true'></th><th class='l'>チーム</th><th class='hideSm'>試合</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th><th>差</th><th class='ux16L5h'>直近5</th>"+(PR? "<th title='開幕前の評論家の予想順位(↑は予想より上・↓は予想より下)'>予想</th>" : "")+"<th title='残り試合'>残り</th><th title='人気(勝利・優勝・スター選手で上がり、負け越しや主力の流出で下がる。FAや逆指名に影響)'>人気</th></tr>";
   let cards="<div class='stCards'>";
   rows.forEach((t,i)=>{
     const ties=t.t||0, g=t.w+t.l+ties, decided=t.w+t.l, pct=decided? (t.w/decided):0;
     const gb=((rows[0].w-t.w + t.l-rows[0].l)/2).toFixed(1);   // ゲーム差:(勝ち数の差+負け数の差)÷2
     const isMine= statsLeagueView==="main" && t===league[myTeam], rem=stRemain(t);
     const tags=`${tierTag(t)}${streakTag(t)}${t===rows[0]? magicTagHtml(MG) : ""}${rvStandHtml(t)}`;
-    tb+=`<tr class="${isMine?'myRow':''}"><td class="stRk">${i+1}</td><td class="stFl">${flagSvg(t,{w:48})}</td><td class="l tname ${isMine?'you':''}">${fcTeamFace(t,22)}${esc(t.name)}${tags}</td><td class="hideSm">${g}</td><td>${t.w}</td><td>${t.l}</td><td>${ties}</td><td>${fmtRate(pct)}</td><td>${t===rows[0]?'-':gb}</td>${PR? `<td class="stPrdC">${stPredCell(t,i+1)}</td>` : ""}<td>${rem}</td><td class="popCell" title="人気 ${popLabel(t)}" aria-label="人気 ${popStars(t)}">★${popStars(t)}</td></tr>`;
+    tb+=`<tr class="${isMine?'myRow':''}"><td class="stRk">${i+1}</td><td class="stFl">${flagSvg(t,{w:48})}</td><td class="l tname ${isMine?'you':''}">${fcTeamFace(t,22)}${esc(t.name)}${tags}</td><td class="hideSm">${g}</td><td>${t.w}</td><td>${t.l}</td><td>${ties}</td><td>${fmtRate(pct)}</td><td>${t===rows[0]?'-':gb}</td><td class='ux16L5c'>${ux16L5(t)}</td>${PR? `<td class="stPrdC">${stPredCell(t,i+1)}</td>` : ""}<td>${rem}</td><td class="popCell" title="人気 ${popLabel(t)}" aria-label="人気 ${popStars(t)}">★${popStars(t)}</td></tr>`;
     cards+=`<div class="stCard${isMine? " me" : ""}"><div class="stRk">${i+1}</div><div class="stFl">${flagSvg(t,{w:58})}</div>
-      <div class="stNm"><b class="${isMine?'you':''}">${fcTeamFace(t,22)}${esc(t.name)}</b><div class="stSub"><span>${ties? `${t.w}勝${t.l}敗${ties}分` : `${t.w}勝${t.l}敗`}</span><span>残り${rem}試合</span>${PR? stPredCard(t,i+1) : ""}<span class="popCell" title="人気 ${popLabel(t)}" aria-label="人気 ${popStars(t)}"><span class="popLbl">人気</span>${"★".repeat(popStars(t))}</span></div>${tags? `<div class="stTags">${tags}</div>` : ""}</div>
+      <div class="stNm"><b class="${isMine?'you':''}">${fcTeamFace(t,22)}${esc(t.name)}</b><div class="stSub"><span>${ties? `${t.w}勝${t.l}敗${ties}分` : `${t.w}勝${t.l}敗`}</span><span>残り${rem}試合</span>${ux16L5(t)}${PR? stPredCard(t,i+1) : ""}<span class="popCell" title="人気 ${popLabel(t)}" aria-label="人気 ${popStars(t)}"><span class="popLbl">人気</span>${"★".repeat(popStars(t))}</span></div>${tags? `<div class="stTags">${tags}</div>` : ""}</div>
       <div class="stNum"><div class="stPct">${fmtRate(pct)}</div><div class="stGb">${t===rows[0]? "首位" : `${gb}差`}</div></div></div>`;
   });
   tb+="</table>"; cards+="</div>";
@@ -22321,6 +22469,7 @@ I18N.add("en",{
 "自チーム戦まで":"To my next game",
 "まとめて進める":"Sim the day",
 "⭐ ドリームチーム戦(殿堂選抜と対戦)":"⭐ Dream Team game (vs. the Hall of Fame All-Stars)",
+"{0} じっくり采配(継投・代打・作戦を自分で決める)":"{0} Manage mode (call pitching changes, pinch hitters and plays yourself)",
 "{0} じっくり采配(自チームの試合で、継投・代打・送りバントを自分で決める)":"{0} Manage mode (make the pitching changes, pinch-hit, and bunt calls yourself in your team's games)",
 "試合結果":"Results",
 "他リーグ":"Other league",
@@ -27634,6 +27783,114 @@ if(typeof ux13Add==="function"){ const o=ux13Add;
 setTimeout(()=>{ try{
   if(typeof hlRenderPlay!=="function") return; const o=hlRenderPlay;
   hlRenderPlay=function(){ const out=o.apply(this,arguments); try{ ux14Fit(document.querySelector("#hlSvg #hlStage svg")); }catch(e){} return out; };
+}catch(e){} },0);
+
+/* ===== v1.9.r:引っかかる所の直し(UI の C案) =====
+   見せ方だけ(試合の計算・乱数には触らない)。
+   ・スマホ(600px 以下)の試合の画面:②〜④のボタン(観戦・自チーム戦まで・まとめて進める)に短い名前 data-sh を付け、CSS で1行に出す。
+     元の名前(textContent)は変えない=読み上げ・英語の訳・ほかの処理はそのまま。短い名前は場面(采配・ポストシーズンの「残りを…」)と言語で決める。
+   ・スマホの上の帯(seasonInfo)はリーグ名を外して1行に(「1年目 4/8 ウルブズ 6位」)。PC は今までどおり。 */
+const UX15_SH={
+  ja:{hl:"🎬 観戦", hlMg:"🎬 采配観戦", skip:"自チーム戦へ", rest:"残りを一気に", five:"⏩ まとめて"},
+  en:{hl:"🎬 Watch", hlMg:"🎬 Manage", skip:"To my game", rest:"Sim the rest", five:"⏩ Batch"}
+};
+function ux15Small(){ try{ return window.matchMedia("(max-width:600px)").matches; }catch(e){ return false; } }
+function ux15Sh(){
+  const L= (typeof I18N!=="undefined" && I18N.lang==="en")? UX15_SH.en : UX15_SH.ja;
+  const set=(id,v)=>{ const b=document.getElementById(id); if(b){ if(v) b.dataset.sh=v; else delete b.dataset.sh; } };
+  set("hlBtn", (typeof manageMode!=="undefined" && manageMode)? L.hlMg : L.hl);
+  const sk=document.getElementById("skipBtn");
+  if(sk){ const t=(sk.textContent||""); set("skipBtn", /残り|rest/i.test(t)? L.rest : /自チーム|my next game/i.test(t)? L.skip : ""); }
+  set("five5Btn", L.five);
+}
+function ux15Info(){
+  const el=document.getElementById("seasonInfo"); if(!el || typeof seasonInfoText!=="function") return;
+  el.textContent= seasonInfoText();
+}
+setTimeout(()=>{ try{
+  if(typeof arrangeActionSlots==="function"){ const o=arrangeActionSlots; arrangeActionSlots=function(){ const r=o.apply(this,arguments); try{ ux15Sh(); }catch(e){} return r; }; }
+  if(typeof seasonInfoText==="function"){ const o2=seasonInfoText;
+    seasonInfoText=function(){ const full=o2.apply(this,arguments); const small=ux15Small();
+      const el=document.getElementById("seasonInfo"); if(el) el.classList.toggle("ux15Short", small);
+      if(!small || !league || !league[myTeam]) return full;
+      try{ const me=league[myTeam]; const grp= me.division? divFull(me.division) : leagueNames.main;   /* 元の文からリーグ名だけ外す */
+        return grp? full.replace(" "+grp, " ") : full; }catch(e){ return full; } }; }
+  let t=null; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ try{ ux15Info(); ux15Sh(); }catch(e){} },150); });
+  ux15Sh();
+}catch(e){} },0);
+
+/* ===== v1.9.s:UI の A案+一捻り(見せ方だけ。試合の計算・乱数には触らない) =====
+   ・対戦カードに「予告先発の対決」:自チームの試合なら、両チームの先発(似顔・名前・今季の勝敗と防御率)を対戦カードの下に。
+     先発は nowNextGames(1)(peekStarters=のぞくだけ)から。その日に自チームの試合がない・先発が決まらないときは出さない。
+   ・試合結果の自チームの行に「勝・敗・分」のランプ(resRowHtml の包み)。
+   ・自チームの状況に「シーズンの進み具合」の帯(nowBandRender の包み)。
+   ・順位表に「直近5」の灯り(standingsTableHtml の中で ux16L5 を呼ぶ。パッチで差し込む)。
+   ・英語は I18N.lang で文を分け、data-noi18n で訳の上書きを止める(短い言葉を訳の表に足さない)。 */
+function ux16En(){ return typeof I18N!=="undefined" && I18N.lang==="en"; }
+function ux16L5(t){ const l=(t&&t.last5)||[]; if(!l.length) return `<span class="ux16L5"></span>`;
+  return `<span class="ux16L5" aria-label="${ux16En()? "Last 5" : "直近5試合"} ${l.join("")}">${l.map(r=>`<i class="ux16Li ${r}"></i>`).join("")}</span>`; }
+function ux16SpSide(p,t,side){
+  if(!p) return `<div class="ux16Sp ux16Sp${side}"><span class="ux16SpN">—</span></div>`;
+  const era= p.ip>0? (p.er*9/p.ip).toFixed(2) : "-.--";
+  const face= (typeof fcMini==="function")? fcMini(p, t&&t.name, 40) : "";
+  const st= ux16En()? `${p.w||0}-${p.l||0}, ${era} ERA` : `${p.w||0}勝${p.l||0}敗 防${era}`;
+  return `<div class="ux16Sp ux16Sp${side}">${face}<span class="ux16SpT"><span class="ux16SpN">${esc(p.name)}</span><span class="ux16SpS" data-noi18n>${st}</span></span></div>`;
+}
+function ux16SpHtml(){
+  try{
+    if(typeof nowNextGames!=="function" || !league || !league[myTeam]) return "";
+    const g=(nowNextGames(1)||[])[0]; if(!g) return "";
+    const d0=gameDates[gameIdx], d1=gameDates[g.i]; if(!d0 || !d1 || d0.getTime()!==d1.getTime()) return "";   /* その日に自チームの試合があるとき(対戦カードは自チームの試合を出す=v1.6.b) */
+    const me=league[myTeam], away= g.home? g.opp : me, home= g.home? me : g.opp;
+    const pa= g.home? g.op : g.my, ph= g.home? g.my : g.op;
+    if(!pa && !ph) return "";
+    return `<div class="ux16Duel" aria-label="予告先発"><div class="ux16DuelH" data-noi18n>${ux16En()? "PROBABLE STARTERS" : "予告先発"}</div><div class="ux16DuelRow">${ux16SpSide(pa,away,"A")}<span class="ux16Vs">VS</span>${ux16SpSide(ph,home,"H")}</div></div>`;
+  }catch(e){ return ""; }
+}
+function ux16Lamp(r){
+  if(!r || !(r.awayIsMine||r.homeIsMine)) return "";
+  const E=ux16En();
+  if(r.isTie) return `<span class="ux16L ux16Lt" title="${E? "Tie" : "引き分け"}" data-noi18n>${E? "T" : "分"}</span>`;
+  const my= r.awayIsMine? r.a : r.h, op= r.awayIsMine? r.h : r.a;
+  if(typeof my!=="number" || typeof op!=="number") return "";
+  return my>op? `<span class="ux16L ux16Lw" title="${E? "Win" : "勝ち"}" data-noi18n>${E? "W" : "勝"}</span>` : `<span class="ux16L ux16Ll" title="${E? "Loss" : "負け"}" data-noi18n>${E? "L" : "敗"}</span>`;
+}
+function ux16Prog(){
+  try{ const me=league&&league[myTeam]; if(!me || !gamesPerTeam) return "";
+    const done=(me.w||0)+(me.l||0)+(me.t||0), pct=Math.max(0,Math.min(100,Math.round(done*100/gamesPerTeam)));
+    const E=ux16En();
+    return `<div class="ux16Prog" data-noi18n><span class="ux16ProgL">${E? "Season" : "シーズン"}</span><span class="ux16Bar"><i style="width:${pct}%"></i></span><span class="ux16ProgN">${E? `${done}/${gamesPerTeam} games` : `${done}/${gamesPerTeam}試合`}</span></div>`;
+  }catch(e){ return ""; }
+}
+setTimeout(()=>{ try{
+  if(typeof updateMatchupInner==="function"){ const o=updateMatchupInner; updateMatchupInner=function(){ const r=o.apply(this,arguments);
+    try{ const m=document.getElementById("matchup"); if(m){ const old=m.querySelector(".ux16Duel"); if(old) old.remove(); const h=ux16SpHtml(); if(h) m.insertAdjacentHTML("beforeend",h); } }catch(e){}
+    return r; }; }
+  if(typeof resRowHtml==="function"){ const o=resRowHtml; resRowHtml=function(r,i){ const h=o.apply(this,arguments); const L=ux16Lamp(r); return L? h.replace('<span class="resMain">','<span class="resMain">'+L) : h; }; }
+  if(typeof nowBandRender==="function"){ const o=nowBandRender; nowBandRender=function(){ const r=o.apply(this,arguments);
+    try{ const b=document.getElementById("nowBand"), nm=b&&b.querySelector(".nbMain"); if(nm && !nm.querySelector(".ux16Prog")){ const h=ux16Prog(); if(h) nm.insertAdjacentHTML("beforeend",h); } }catch(e){}
+    return r; }; }
+}catch(e){} },0);
+
+/* ===== v1.9.t:スタイル「ボード」を手動式スコアボードの球場に・ナイターの照明 =====
+   ・ナイターかどうかは打席の画面と同じ baNight()(日付で決める。平日と夏の土日はナイター)。乱数は使わない。
+   ・<html> に ux17Night(ナイター)/ux17Day(デーゲーム)を付ける。見た目が変わるのはスタイル「ボード」のときだけ(CSS で絞る)。
+   ・試合のボード(#matchup)の上の両端に照明塔(.ux17Lights)。ナイターは灯りがつき、デーゲームは消えている。 */
+function ux17IsNight(){
+  try{ if(typeof league==="undefined" || !league) return false; return (typeof baNight==="function")? !!baNight() : false; }catch(e){ return false; }
+}
+function ux17Apply(){
+  try{
+    const de=document.documentElement, n=ux17IsNight(), on=(typeof league!=="undefined" && !!league);
+    de.classList.toggle("ux17Night", on && n); de.classList.toggle("ux17Day", on && !n);
+    const m=document.getElementById("matchup");
+    if(m && !m.querySelector(":scope > .ux17Lights")) m.insertAdjacentHTML("afterbegin",'<div class="ux17Lights" aria-hidden="true"><i class="ux17L"></i><i class="ux17R"></i></div>');
+  }catch(e){}
+}
+setTimeout(()=>{ try{
+  if(typeof updateMatchupInner==="function"){ const o=updateMatchupInner; updateMatchupInner=function(){ const r=o.apply(this,arguments); ux17Apply(); return r; }; }
+  if(typeof nowBandRender==="function"){ const o=nowBandRender; nowBandRender=function(){ const r=o.apply(this,arguments); ux17Apply(); return r; }; }
+  ux17Apply();
 }catch(e){} },0);
 
 /* ===== v1.7.e:細かい不具合の直し(テストプレイの指摘_261029 の残り) =====
