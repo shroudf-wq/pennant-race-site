@@ -6,7 +6,7 @@
 <title>ペナントレース シミュレーター</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Kaisei+Tokumin:wght@800&family=Klee+One:wght@600&family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kurenaido&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Dela+Gothic+One&family=DotGothic16&family=Kaisei+Tokumin:wght@800&family=Klee+One:wght@600&family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kurenaido&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
 :root{
   --field:#0f3d2e; --field2:#0a2e22; --dirt:#a9713f; --dirt-d:#8a5a30;
@@ -3286,6 +3286,143 @@ html[data-style="board"].ux17Night #nowBand{box-shadow:0 0 18px rgba(255,214,90,
 [data-style=note] #resultsLogMain .rS{color:#24304f;text-decoration:underline wavy rgba(184,50,42,.75);text-decoration-thickness:1px;text-underline-offset:3px}
 [data-style=note] table.lineScore td:not(.l),[data-style=note] table.scoreboard td:not(.l){font-family:var(--display);color:#24304f}
 </style>
+<style id="ux18Css">
+/* ===== v1.9.u:画面の作り(クラシック/指令卓/オペレーション/ブロック)。色はスタイルの変数のまま ===== */
+.ux18Kpi.hidden{display:none!important}
+html:not([data-layout]) #ux18Kpi{display:none!important}
+/* 設定の選び */
+.ux18Pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.ux18Opt{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--rule);background:var(--card2);color:var(--cream);font-family:inherit;text-align:left;cursor:pointer}
+.ux18Opt.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.ux18Opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ux18OptT{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.ux18OptT small{opacity:.8;font-size:.78em}
+.ux18Thumb{flex:none;width:52px;height:38px;border-radius:4px;background:var(--field2);border:1px solid var(--rule);display:grid;gap:2px;padding:3px;box-sizing:border-box}
+.ux18Thumb i{display:block;border-radius:1px;background:var(--rule)}
+.ux18Thumb.t-classic{grid-template-columns:2fr 1fr;grid-template-rows:1fr 2fr}.ux18Thumb.t-classic i:first-child{grid-column:1/-1}
+.ux18Thumb.t-bench{grid-template-columns:1fr 4fr;grid-template-rows:2fr 1fr}.ux18Thumb.t-bench i:first-child{grid-row:1/-1;background:var(--gold)}
+.ux18Thumb.t-ops{grid-template-columns:1fr 3fr 2fr;grid-template-rows:1fr 3fr}.ux18Thumb.t-ops i:first-child{grid-row:1/-1;background:var(--gold)}.ux18Thumb.t-ops i:nth-child(2){grid-column:2/-1}
+.ux18Thumb.t-block{grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr}.ux18Thumb.t-block i:first-child{grid-row:1/-1;background:var(--red)}.ux18Thumb.t-block i:nth-child(2){background:var(--gold)}
+.ux18Thumb.t-block i{border-radius:3px}
+
+/* 数字の板(オペレーション・ブロック) */
+.ux18Kpi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--rule);border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:14px}
+.ux18T{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;border-right:1px solid var(--rule);min-width:0}
+.ux18T:last-child{border-right:none}
+.ux18L{font-size:.75em;opacity:.82;white-space:nowrap}
+.ux18Num{font-family:"Bebas Neue","Dela Gothic One",var(--display,inherit),sans-serif;font-size:2.1em;line-height:1;letter-spacing:.02em;white-space:nowrap;color:var(--cream)}
+.ux18Num small{font-size:.5em;margin-left:2px}
+.kRank .ux18Num{color:var(--gold)}
+.kStreak.up .ux18Num{color:#3fbf7a}.kStreak.down .ux18Num{color:#e0705a}
+.ux18Pips{display:flex;gap:4px;margin-top:6px}
+.ux18Pip{width:14px;height:14px;border-radius:3px;background:#888}
+.ux18Pip.W{background:#2f9e57}.ux18Pip.L{background:transparent;border:2px solid #d0533d;box-sizing:border-box}
+.ux18Bar{display:block;height:5px;border-radius:3px;background:var(--rule);margin-top:6px;overflow:hidden}
+.ux18Bar i{display:block;height:100%;background:var(--gold)}
+
+/* ---- 共通:試合の画面を並べ替えやすい形に ---- */
+html[data-layout] #p-game.active{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;align-items:start}
+html[data-layout] #p-game.active > *{grid-column:1/-1;min-width:0}
+html[data-layout] #p-game.active > div.ux18R:has(#resultsLogMain){display:block;grid-row:auto}
+html[data-layout] #p-game.active > div.ux18R:has(#resultsLogMain) > .card{margin-bottom:14px}
+
+/* ---- 指令卓(左のメニュー・今日の一戦を大きく) ---- */
+html[data-layout="bench"] #p-game.active > .card.ux18M:has(#matchup){order:1;border:2px solid var(--gold);border-radius:14px}
+html[data-layout="bench"] #p-game.active > #nowBand{order:2}
+html[data-layout="bench"] #p-game.active > div.ux18R:has(#resultsLogMain){order:3}
+html[data-layout="bench"] #p-game.active > #resultCard{order:4}
+/* ボタンの並び(どの作りでも):1段目=大きいボタン/2段目=ほかの進め方 */
+html[data-layout] .ux18M #actionBar{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-layout] .ux18M #actionBar [data-slot]{grid-row:2!important;grid-column:auto!important;white-space:normal}
+html[data-layout] .ux18M #actionBar [data-slot="1"]{grid-row:1!important;grid-column:1 / -1!important;min-height:60px;font-size:1.05em}
+
+/* ---- オペレーション(数字の帯・結果の表・右に詳しい欄) ---- */
+html[data-layout="ops"] #p-game.active > #ux18Kpi{order:-1}
+html[data-layout="ops"] #p-game.active > .card.ux18M:has(#matchup){order:1;border-color:var(--gold)}
+html[data-layout="ops"] #p-game.active > div.ux18R:has(#resultsLogMain){order:2}
+html[data-layout="ops"] #p-game.active > #nowBand{order:3}
+html[data-layout="ops"] #p-game.active > #resultCard{order:4}
+html[data-layout="ops"] .card,html[data-layout="ops"] #nowBand{border-radius:10px}
+
+/* ---- ブロック(色の塊・数字を大きく) ---- */
+html[data-layout="block"] .card,html[data-layout="block"] #nowBand,html[data-layout="block"] #infoBand{border-radius:20px}
+html[data-layout="block"] #p-game.active{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+html[data-layout="block"] #p-game.active > *{margin-bottom:0}
+html[data-layout="block"] #p-game.active > #ux18Kpi{display:contents}
+html[data-layout="block"] .ux18T{border:none;border-radius:20px;background:var(--card);padding:16px 18px;grid-column:span 1}
+html[data-layout="block"] .ux18Num{font-size:2.6em}
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup){order:1;background:var(--red);border:none;border-radius:24px}
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) #matchup{border-radius:16px}
+/* 赤の塊の白い字は、対戦の盤の外(ボタン・じっくり采配・説明)だけに付ける。盤の中はスタイルの字の色のまま(12/6:明るい盤で先発の名前が白で見えなかった) */
+/* 赤の塊の上のボタンは白で(スタイルの金・線の色だと赤に溶けることがある) */
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) #actionBar button.sec,html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) #actionBar #hlBtn{color:#fff!important;border-color:rgba(255,255,255,.85)!important;opacity:1}
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) #simBtn{background:#111;color:#fff;border-radius:999px}
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) .sec{border-radius:999px}
+html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) .manageToggle,html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup) #nextStep{color:#fff}
+html[data-layout="block"] .kRank{order:2;background:var(--gold)}
+html[data-layout="block"] .kRank .ux18Num,html[data-layout="block"] .kRank .ux18L{color:var(--card)}  /* 金と箱の色の差はスタイルの側(ensureContrast)で保たれているので、金の地に箱の色の字で読める */
+html[data-layout="block"] .kStreak{order:3;background:var(--field2);border:1px solid var(--rule)}
+html[data-layout="block"] .kWL{order:4}html[data-layout="block"] .kPct{order:5}
+html[data-layout="block"] .kRd{order:6}html[data-layout="block"] .kL5{order:7}
+html[data-layout="block"] .kSeason{order:8;grid-column:1/-1}
+html[data-layout="block"] #p-game.active > #infoBand{order:9}
+html[data-layout="block"] #p-game.active > #nowBand{order:10}
+html[data-layout="block"] #p-game.active > div.ux18R:has(#resultsLogMain){order:11}
+html[data-layout="block"] #p-game.active > #resultCard{order:12}
+html[data-layout="block"] #mainNav .tab{border-radius:999px}
+
+/* ---- PC(1100px 以上) ---- */
+@media (min-width:1100px){
+  html[data-layout="bench"] .wrap,html[data-layout="ops"] .wrap{max-width:1360px}
+  html[data-layout="bench"] #main,html[data-layout="ops"] #main{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:22px;align-items:start}
+  html[data-layout="bench"] #main > *,html[data-layout="ops"] #main > *{grid-column:2;min-width:0}
+  html[data-layout="bench"] #mainNav,html[data-layout="ops"] #mainNav{grid-column:1;grid-row:1 / span 40;position:sticky;top:12px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;margin:0;padding:0;border:none;background:transparent}
+  html[data-layout="bench"] #mainNav .tab,html[data-layout="ops"] #mainNav .tab{width:100%;min-height:48px;margin:0;text-align:left;padding:0 16px;border-radius:8px;font-size:.95em}
+  /* 指令卓:一番上に今日の一戦(左=対戦・右=ボタン)/下の左=状況と前の試合・右=結果 */
+  html[data-layout="bench"] #p-game.active{grid-template-columns:minmax(0,1fr) 380px}
+  html[data-layout="bench"] #p-game.active > .card.ux18M:has(#matchup){grid-column:1/-1}
+  html[data-layout="bench"] #p-game.active > #nowBand{grid-column:1}
+  html[data-layout="bench"] #p-game.active > div.ux18R:has(#resultsLogMain){grid-column:2;grid-row:span 2}
+  html[data-layout="bench"] #p-game.active > #resultCard{grid-column:1}
+  html[data-layout="bench"] .ux18M{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:22px;align-items:center}
+  html[data-layout="bench"] .ux18M > *{grid-column:1/-1}
+  html[data-layout="bench"] .ux18M > #matchup{grid-column:1;grid-row:1 / span 3;margin:0}
+  html[data-layout="bench"] .ux18M > #actionBar{grid-column:2;grid-row:1;grid-template-columns:1fr 1fr;margin:0;align-self:end}
+  html[data-layout="bench"] .ux18M > #nextStep{grid-column:2;grid-row:2}
+  html[data-layout="bench"] .ux18M > .manageToggle{grid-column:2;grid-row:3;align-self:start}
+  /* オペレーション:上=数字の帯/左=結果の表・右=今日の一戦/下の左=前の試合・右=次の試合 */
+  html[data-layout="ops"] #p-game.active{grid-template-columns:minmax(0,1fr) 460px}
+  html[data-layout="ops"] #p-game.active > div.ux18R:has(#resultsLogMain){grid-column:1;order:1}
+  html[data-layout="ops"] #p-game.active > .card.ux18M:has(#matchup){grid-column:2;order:2;grid-row:span 2}
+  html[data-layout="ops"] #p-game.active > #resultCard{grid-column:1;order:3}
+  html[data-layout="ops"] #p-game.active > #nowBand{grid-column:2;order:4}
+  html[data-layout="ops"] #p-game.active #resultsLogMain{max-height:520px;overflow-y:auto}
+  html[data-layout="ops"] #nowBand,html[data-layout="bench"] #nowBand{grid-template-columns:minmax(0,1fr)!important}
+  /* ブロック:4列 */
+  html[data-layout="block"] #p-game.active{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  html[data-layout="block"] #p-game.active > .card.ux18M:has(#matchup){grid-column:1 / span 2;grid-row:span 3}
+  html[data-layout="block"] .kSeason{grid-column:span 2}
+  html[data-layout="block"] .ux18Num{font-size:3.2em}
+  html[data-layout="block"] #p-game.active > #infoBand{grid-column:1/-1}
+  html[data-layout="block"] #p-game.active > #nowBand{grid-column:1 / span 2}
+  html[data-layout="block"] #p-game.active > div.ux18R:has(#resultsLogMain){grid-column:3 / span 2;grid-row:span 2}
+  html[data-layout="block"] #p-game.active > #resultCard{grid-column:1 / span 2}
+}
+/* ---- スマホ ---- */
+@media (max-width:600px){
+  .ux18Kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ux18Kpi .kRd,.ux18Kpi .kL5,.ux18Kpi .kSeason{display:none}
+  .ux18T{padding:8px 10px}
+  .ux18Num{font-size:1.6em}
+  html[data-layout="block"] .ux18Kpi .kRd,html[data-layout="block"] .ux18Kpi .kL5{display:none}
+  html[data-layout="block"] .ux18Kpi .kSeason{display:flex}
+  html[data-layout="block"] .ux18Num{font-size:2.1em}
+  .ux18Pick{grid-template-columns:minmax(0,1fr)}
+}
+/* 対戦の盤の「VS」:球場・野球盤は盤が緑で --gold(えんじ)が沈むので、日付と同じ明るい字に(12/6。クラシックから同じ) */
+[data-style=ballpark] .ux16Vs{color:#faf8f2}
+[data-style=yakyuban] .ux16Vs{color:#fff3d6}
+</style>
 </head>
 <body class="preLeague">
 <div class="wrap">
@@ -4049,7 +4186,7 @@ let practiceElsewhere=false;   // v1.4.c:ほかのタブで練習中(控えを�
   for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.startsWith("pennant") && !k.startsWith("pennantSave") && k!=="pennantPracticeSnap") del.push(k); }
   del.forEach(k=>localStorage.removeItem(k)); Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v)); localStorage.removeItem("pennantPracticeSnap"); try{ sessionStorage.removeItem("pennantPracticeOwner"); }catch(e){} }catch(e){} })();
 /* バージョン:公開のたびに末尾の英字を1つ進める(v1.0.a → … → v1.0.z → v1.1.a) */
-const APP_VERSION="v1.9.t";
+const APP_VERSION="v1.9.u";
 /* 体験版の切り替え:体験版のファイルは、この行を true にして作る(本編と同じプログラム) */
 const LITE=false, LITE_SEASONS=3;
 const DEV=false;   // v1.2.p:開発版(テスト機能がいつも出ている)。開発版を作るときは true に置き換える
@@ -27891,6 +28028,94 @@ setTimeout(()=>{ try{
   if(typeof updateMatchupInner==="function"){ const o=updateMatchupInner; updateMatchupInner=function(){ const r=o.apply(this,arguments); ux17Apply(); return r; }; }
   if(typeof nowBandRender==="function"){ const o=nowBandRender; nowBandRender=function(){ const r=o.apply(this,arguments); ux17Apply(); return r; }; }
   ux17Apply();
+}catch(e){} },0);
+
+/* ===== v1.9.u:画面の作り(レイアウト)の切り替え =====
+   ・「いまの」「指令卓」「オペレーション」「ブロック」の4つ。設定の「画面の作り」で選ぶ(端末に覚える pennantLayout)。
+   ・<html data-layout="classic|bench|ops|block">。並び方だけを CSS で変える。色はスタイルと配色のまま(--field2 などの変数を使う)。
+   ・オペレーションとブロックは、試合の画面に数字の板(#ux18Kpi:順位・勝敗・勝率・連勝・得失点・直近5・シーズン)を足す。
+   ・見せ方だけ。試合の計算・乱数には触らない。 */
+const UX18_LAYOUTS=["classic","bench","ops","block"];
+const UX18_NAMES={classic:["クラシック","Classic"],bench:["指令卓","Bench desk"],ops:["オペレーション","Operations"],block:["ブロック","Blocks"]};
+const UX18_DESC={classic:["これまでの並び方","The original layout"],
+  bench:["左にメニュー・今日の一戦を大きく","Side menu, today's game up front"],
+  ops:["左にメニュー・上に数字の帯・結果の表","Side menu, stats strip, results table"],
+  block:["色の塊を並べる・数字を大きく","Bold blocks with big numbers"]};
+function ux18En(){ return typeof I18N!=="undefined" && I18N.lang==="en"; }
+function ux18Get(){ let v="classic"; try{ v=localStorage.getItem("pennantLayout")||"classic"; }catch(e){} return UX18_LAYOUTS.includes(v)? v : "classic"; }
+function ux18Set(v){
+  if(!UX18_LAYOUTS.includes(v)) v="classic";
+  try{ localStorage.setItem("pennantLayout",v); }catch(e){}
+  ux18Apply(); ux18RenderPicker();
+}
+function ux18Mark(){
+  // 名前のない箱に印を付ける(並べ替えの手がかり)
+  try{
+    const m=document.getElementById("matchup"), mc=m&&m.closest(".card"); if(mc) mc.classList.add("ux18M");
+    const r=document.getElementById("resultsLogMain"), rc=r&&r.closest("#p-game > div"); if(rc) rc.classList.add("ux18R");
+    const g=document.getElementById("p-game");
+    if(g && !document.getElementById("ux18Kpi")){
+      const nb=document.getElementById("nowBand");
+      (nb||g.firstChild).insertAdjacentHTML(nb? "afterend" : "beforebegin",'<div id="ux18Kpi" class="ux18Kpi hidden" data-noi18n></div>');
+    }
+  }catch(e){}
+}
+function ux18KpiRender(){
+  const k=document.getElementById("ux18Kpi"); if(!k) return;
+  const lay=document.documentElement.dataset.layout;
+  const me=(typeof league!=="undefined" && league)? league[myTeam] : null;
+  const nb=document.getElementById("nowBand");
+  if(!(lay==="ops" || lay==="block") || !me || !league.includes(me) || (nb && nb.classList.contains("hidden"))){ k.classList.add("hidden"); k.innerHTML=""; return; }
+  const E=ux18En();
+  const rk=teamRank(me), g=(me.w||0)+(me.l||0), pct= g? (me.w/g) : 0;
+  const pctS= g? (pct>=1? "1.000" : pct.toFixed(3).replace(/^0/,"")) : ".000";
+  const s=me.streak||0, stS= s>0? `W${s}` : s<0? `L${-s}` : "-";
+  const rd=(me.rs||0)-(me.ra||0), rdS=(rd>0? "+" : "")+rd;
+  const l5=(me.last5||[]);
+  const done=(me.w||0)+(me.l||0)+(me.t||0), tot=(typeof gamesPerTeam!=="undefined" && gamesPerTeam)||0, prog= tot? Math.max(0,Math.min(100,Math.round(done*100/tot))) : 0;
+  const L=(ja,en)=>E? en : ja;
+  const pips= l5.length? `<span class="ux18Pips" aria-label="${L("直近5試合","Last 5")} ${l5.join("")}">${l5.map(r=>`<i class="ux18Pip ${r}"></i>`).join("")}</span>` : `<span class="ux18Num">-</span>`;
+  const wl=`${me.w}-${me.l}${me.t? "-"+me.t : ""}`;
+  k.classList.remove("hidden");
+  k.innerHTML=
+    `<div class="ux18T kRank"><span class="ux18L">${L("順位","Rank")}</span><span class="ux18Num">${rk}<small>${L("位", rk===1?"st":rk===2?"nd":rk===3?"rd":"th")}</small></span></div>`+
+    `<div class="ux18T kWL"><span class="ux18L">${L("勝敗","W-L")}</span><span class="ux18Num">${wl}</span></div>`+
+    `<div class="ux18T kPct"><span class="ux18L">${L("勝率","Pct")}</span><span class="ux18Num">${pctS}</span></div>`+
+    `<div class="ux18T kStreak ${s>0?"up":s<0?"down":""}"><span class="ux18L">${L("連勝・連敗","Streak")}</span><span class="ux18Num">${stS}</span></div>`+
+    `<div class="ux18T kRd"><span class="ux18L">${L("得失点","Run diff")}</span><span class="ux18Num">${rdS}</span></div>`+
+    `<div class="ux18T kL5"><span class="ux18L">${L("直近5","Last 5")}</span>${pips}</div>`+
+    `<div class="ux18T kSeason"><span class="ux18L">${L("シーズン","Season")}</span><span class="ux18Num">${done}<small>/${tot}</small></span><span class="ux18Bar"><i style="width:${prog}%"></i></span></div>`;
+}
+function ux18Apply(){
+  try{
+    const de=document.documentElement, v=ux18Get();
+    if(v==="classic") delete de.dataset.layout; else de.dataset.layout=v;
+    ux18Mark(); ux18KpiRender();
+  }catch(e){}
+}
+function ux18RenderPicker(){
+  try{
+    let box=document.getElementById("ux18Pick");
+    if(!box){
+      const sc=document.getElementById("styleChoices"), card=sc&&sc.closest(".card"); if(!card) return;
+      card.insertAdjacentHTML("beforebegin",'<div class="card" data-sg="v" id="ux18Card"><h2 id="ux18H"></h2><p class="small" id="ux18P"></p><div class="ux18Pick" id="ux18Pick" role="radiogroup"></div></div>');
+      box=document.getElementById("ux18Pick");
+    }
+    const E=ux18En(), cur=ux18Get();
+    const h=document.getElementById("ux18H"), p=document.getElementById("ux18P");
+    if(h){ h.textContent=E? "Screen layout" : "画面の作り"; h.setAttribute("data-noi18n",""); }
+    if(p){ p.textContent=E? "Changes how the screens are laid out. Colors follow your style and palette. Saved on this device." : "画面の並び方を切り替えます。色はスタイルと配色のままです。この端末に覚えます。"; p.setAttribute("data-noi18n",""); }
+    box.setAttribute("data-noi18n","");
+    box.innerHTML=UX18_LAYOUTS.map(v=>`<button type="button" class="ux18Opt${v===cur?" on":""}" role="radio" aria-checked="${v===cur}" data-lay="${v}" onclick="ux18Set('${v}')">`+
+      `<span class="ux18Thumb t-${v}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ux18OptT"><b>${UX18_NAMES[v][E?1:0]}</b><small>${UX18_DESC[v][E?1:0]}</small></span></button>`).join("");
+  }catch(e){}
+}
+setTimeout(()=>{ try{
+  if(typeof nowBandRender==="function"){ const o=nowBandRender; nowBandRender=function(){ const r=o.apply(this,arguments); try{ ux18KpiRender(); }catch(e){} return r; }; }
+  if(typeof nowBandHide==="function"){ const o=nowBandHide; nowBandHide=function(){ const r=o.apply(this,arguments); try{ ux18KpiRender(); }catch(e){} return r; }; }
+  if(typeof renderStylePicker==="function"){ const o=renderStylePicker; renderStylePicker=function(){ const r=o.apply(this,arguments); try{ ux18RenderPicker(); }catch(e){} return r; }; }
+  if(typeof setLang==="function"){ const o=setLang; setLang=function(){ const r=o.apply(this,arguments); try{ ux18RenderPicker(); ux18KpiRender(); }catch(e){} return r; }; }
+  ux18Apply(); ux18RenderPicker();
 }catch(e){} },0);
 
 /* ===== v1.7.e:細かい不具合の直し(テストプレイの指摘_261029 の残り) =====
